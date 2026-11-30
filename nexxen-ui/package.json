@@ -20,6 +20,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "merchants": "node scripts/merchants.mjs",
+    "verev:mock": "node scripts/verev-mock.mjs",
+    "test:verev": "node --test scripts/verev-client.test.mjs",
     "ap4m:wallets": "node scripts/ap4m-wallets.mjs",
     "ap4m:import-key": "node scripts/import-agent-key.mjs"
   },

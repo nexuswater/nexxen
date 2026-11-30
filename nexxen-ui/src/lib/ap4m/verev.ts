@@ -1,33 +1,26 @@
 import { env } from "./store";
+import {
+  createVerevApprover,
+  createVerevScorer,
+  type BlockApprover,
+  type BlockDecision,
+  type BlockRequest,
+  type Decider,
+} from "./verev-client.mjs";
 
 /**
  * Spending-block approval. The agent asks once per block (one Channel); inside
  * it, 0.001 RLUSD vouchers stream without further checks and the Channel's
  * on-chain cap enforces the block.
  *
- * VEREV is the intended decider. Its API client and mock come from the VEREV
- * team; until they are wired in here, the owner's own policy decides and every
- * decision is labelled POLICY (never VEREV) in the feed.
+ * The owner's policy always runs first and VEREV can only tighten it. With
+ * VEREV_API_URL set, blocks the owner's policy allows go to VEREV. A stand-in
+ * service answers MOCK and is labelled MOCK; only VEREV is labelled VEREV.
+ * Without VEREV_API_URL, or if VEREV can't answer, the owner's policy decides
+ * and the decision is labelled POLICY.
  */
 
-export type BlockRequest = {
-  agent: string;
-  blockRlusd: string;
-  availableRlusd: string;
-  spentRlusd: string;
-};
-
-export type BlockDecision = {
-  decidedBy: "VEREV" | "POLICY";
-  decision: "APPROVE" | "ASK_OWNER" | "DECLINE";
-  reason: string;
-  code?: number;
-  ref?: string;
-};
-
-export interface BlockApprover {
-  approveBlock(req: BlockRequest): Promise<BlockDecision>;
-}
+export type { BlockApprover, BlockDecision, BlockRequest, Decider };
 
 /** The owner's policy from .env.local: block size within the owner's limit and the remaining budget. */
 const ownerPolicy: BlockApprover = {
@@ -44,5 +37,27 @@ const ownerPolicy: BlockApprover = {
   },
 };
 
-// Swap in the VEREV client here once it lands (keep ownerPolicy as the offline fallback).
-export const blockApprover: BlockApprover = ownerPolicy;
+const verevConfig = () => ({
+  url: process.env.VEREV_API_URL || undefined,
+  apiKey: process.env.VEREV_API_KEY || undefined,
+  timeoutMs: Number(process.env.VEREV_TIMEOUT_MS) || 3000,
+});
+
+export const blockApprover: BlockApprover = {
+  approveBlock: (req) => createVerevApprover(verevConfig(), ownerPolicy).approveBlock(req),
+};
+
+const scorer = createVerevScorer({
+  get url() {
+    return verevConfig().url;
+  },
+  get apiKey() {
+    return verevConfig().apiKey;
+  },
+  get timeoutMs() {
+    return verevConfig().timeoutMs;
+  },
+});
+
+/** The agent's VEREV score (0 to 100), or null when there is none to show. */
+export const agentScore = (agent: string) => scorer.score(agent);

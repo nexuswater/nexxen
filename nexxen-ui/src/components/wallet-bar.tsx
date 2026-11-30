@@ -15,7 +15,7 @@ type HistoryItem = {
 
 export type FeedEvent = {
   at: string;
-  kind: "402" | "VEREV" | "POLICY" | "VOUCHER" | "SETTLED" | "PAYOUT" | "DECLINE" | "ERROR";
+  kind: "402" | "VEREV" | "MOCK" | "POLICY" | "VOUCHER" | "SETTLED" | "PAYOUT" | "DECLINE" | "ERROR";
   text: string;
   decision?: "APPROVE" | "ASK_OWNER" | "DECLINE";
   code?: number;
@@ -24,14 +24,16 @@ export type FeedEvent = {
 };
 
 export type Report = {
+  /** VEREV's 0 to 100 score; null until a VEREV (or labelled mock) service scores the agent. */
   score: number | null;
+  scoreSource: "VEREV" | "MOCK" | null;
   fundedLimitRlusd: string;
   settledPayments: number;
   settledRlusd: string;
   withinBudget: number;
   declines: number;
   blocksApproved: number;
-  blockDecider: "VEREV" | "POLICY";
+  blockDecider: "VEREV" | "MOCK" | "POLICY";
   paidOutToSellers: number;
   lastTx: string | null;
   lastTxUrl: string | null;

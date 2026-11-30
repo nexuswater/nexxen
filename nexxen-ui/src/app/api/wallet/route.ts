@@ -1,11 +1,13 @@
 import { balance, readJournal, wallet } from "@/lib/ap4m/agent";
+import { agentScore } from "@/lib/ap4m/verev";
 
 export const runtime = "nodejs";
 
-/** Wallet header, live feed and agent report. Every number here is real (journal + chain); no score until VEREV. */
+/** Wallet header, live feed and agent report. Every number here is real (journal + chain); the score shows only when VEREV (or a labelled mock) returns one. */
 export async function GET() {
   try {
     const [w, b] = await Promise.all([wallet(), balance()]);
+    const scored = await agentScore(w.address);
     const j = readJournal();
     const mine = <T extends { mode: string }>(xs: T[]) => xs.filter((x) => x.mode === w.mode);
     const purchases = mine(j.purchases);
@@ -19,7 +21,8 @@ export async function GET() {
       wallet: w,
       balance: b,
       report: {
-        score: null,
+        score: scored?.score ?? null,
+        scoreSource: scored?.source ?? null,
         fundedLimitRlusd: b.budgetRlusd,
         settledPayments: purchases.length,
         settledRlusd: sum(purchases).toFixed(6),

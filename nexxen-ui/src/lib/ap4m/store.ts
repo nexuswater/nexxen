@@ -54,9 +54,9 @@ export type DemoChannel = { channel_id: string; channel_status: "open" | "closed
 export type FeedEvent = {
   at: string;
   mode: Mode;
-  kind: "402" | "VEREV" | "POLICY" | "VOUCHER" | "SETTLED" | "PAYOUT" | "DECLINE" | "ERROR";
+  kind: "402" | "VEREV" | "MOCK" | "POLICY" | "VOUCHER" | "SETTLED" | "PAYOUT" | "DECLINE" | "ERROR";
   text: string;
-  /** VEREV/policy outcome for decision lines. */
+  /** VEREV/mock/policy outcome for decision lines. */
   decision?: "APPROVE" | "ASK_OWNER" | "DECLINE";
   code?: number;
   txHash?: string;
@@ -69,7 +69,7 @@ export type Block = {
   mode: Mode;
   channelId: string;
   amountRlusd: string;
-  decidedBy: "VEREV" | "POLICY";
+  decidedBy: "VEREV" | "MOCK" | "POLICY";
   ref?: string;
 };
 

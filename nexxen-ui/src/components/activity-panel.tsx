@@ -8,6 +8,7 @@ const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "2-d
 const KIND_CLASS: Record<FeedEvent["kind"], string> = {
   "402": "k-request",
   VEREV: "k-decision",
+  MOCK: "k-decision",
   POLICY: "k-decision",
   VOUCHER: "k-money",
   SETTLED: "k-proof",
@@ -54,8 +55,8 @@ export function ActivityPanel() {
             <>
               <div className="nxa-score-ring">{report.score}</div>
               <div className="nxa-score-copy">
-                <b>of 1000</b>
-                <span>VEREV credit score</span>
+                <b>of 100</b>
+                <span>{report.scoreSource === "MOCK" ? "Mock score (not VEREV)" : "VEREV credit score"}</span>
               </div>
             </>
           )}
@@ -91,7 +92,8 @@ export function ActivityPanel() {
             <b>Built only from on-chain payments</b>
             <span>
               Every settled payment is a VoucherRedeemed tx · blocks decided by {report.blockDecider}
-              {report.blockDecider === "POLICY" ? " (VEREV client pending)" : ""}
+              {report.blockDecider === "POLICY" ? " (owner policy; VEREV not connected)" : ""}
+              {report.blockDecider === "MOCK" ? " (stand-in, not VEREV)" : ""}
             </span>
           </div>
           {report.lastTx &&
